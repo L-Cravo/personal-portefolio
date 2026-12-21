@@ -18,7 +18,7 @@ Site **multi-página** — cada tipo de mérito tem uma subpágina própria (URL
 | `artistico.html` | 05 · Mérito Artístico |
 | `outros.html` | 06 · Outros Méritos (carta de motivação, portefólio) |
 
-Nas subpáginas, as experiências/eventos são apresentados num **quadro de anúncios**: cartões "afixados" (com alfinete e leve rotação), em grelha tipo mosaico. Cada cartão suporta:
+Nas subpáginas, as experiências/eventos são apresentados num **mosaico responsivo de cartões**, distribuídos em colunas com espaçamento regular. Cada cartão pode ser expandido numa vista exclusiva. Cada cartão suporta:
 
 - ano + etiqueta (ex.: «Voluntariado», «Competição»)
 - título, sub-título (entidade/função) e descrição

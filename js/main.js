@@ -74,6 +74,27 @@
   var previousBodyOverflow = "";
   var inertBackground = [];
 
+  function layoutBoard(board) {
+    var cards = Array.prototype.slice.call(board.querySelectorAll(".board-card"));
+    var styles = window.getComputedStyle(board);
+    var columns = styles.gridTemplateColumns.trim().split(/\s+/).length;
+    var rowHeight = parseFloat(styles.gridAutoRows);
+    var rowGap = parseFloat(styles.rowGap);
+    var nextRows = Array(columns).fill(1);
+
+    cards.forEach(function (card) {
+      var column = 0;
+      for (var i = 1; i < columns; i++) {
+        if (nextRows[i] < nextRows[column]) column = i;
+      }
+
+      var span = Math.ceil((card.getBoundingClientRect().height + rowGap) / (rowHeight + rowGap));
+      card.style.gridColumn = String(column + 1);
+      card.style.gridRow = nextRows[column] + " / span " + span;
+      nextRows[column] += span;
+    });
+  }
+
   document.addEventListener("click", function (e) {
     var image = e.target instanceof Element ? e.target.closest(".photo-thumb img") : null;
     if (!image) return;
@@ -140,10 +161,21 @@
     cardFocus.appendChild(panel);
     document.body.appendChild(cardFocus);
 
+    var boardResizeObserver = "ResizeObserver" in window ? new ResizeObserver(function (entries) {
+      var changedBoards = new Set();
+      entries.forEach(function (entry) {
+        var board = entry.target.closest(".board");
+        if (board) changedBoards.add(board);
+      });
+      changedBoards.forEach(layoutBoard);
+    }) : null;
+
     function openCardFocus(card) {
       var title = card.querySelector("h3");
       var expanded = card.cloneNode(true);
-      expanded.classList.remove("reveal", "visible", "board-card-wide");
+      expanded.classList.remove("reveal", "visible");
+      expanded.style.removeProperty("grid-column");
+      expanded.style.removeProperty("grid-row");
       expanded.querySelectorAll(".card-expand").forEach(function (button) {
         button.remove();
       });
@@ -185,7 +217,10 @@
           openCardFocus(card);
         });
         meta.appendChild(expandButton);
+
+        if (boardResizeObserver) boardResizeObserver.observe(card);
       });
+      layoutBoard(board);
 
       board.addEventListener("click", function (e) {
         if (!(e.target instanceof Element)) return;
@@ -194,6 +229,10 @@
         openCardFocus(card);
       });
 
+    });
+
+    window.addEventListener("resize", function () {
+      boards.forEach(layoutBoard);
     });
   }
 
