@@ -83,9 +83,13 @@
     var nextRows = Array(columns).fill(1);
 
     cards.forEach(function (card) {
-      var column = 0;
-      for (var i = 1; i < columns; i++) {
-        if (nextRows[i] < nextRows[column]) column = i;
+      var preferredColumn = parseInt(card.getAttribute("data-board-column"), 10) - 1;
+      var hasPreferredColumn = preferredColumn >= 0 && preferredColumn < columns;
+      var column = hasPreferredColumn ? preferredColumn : 0;
+      if (!hasPreferredColumn) {
+        for (var i = 1; i < columns; i++) {
+          if (nextRows[i] < nextRows[column]) column = i;
+        }
       }
 
       var span = Math.ceil((card.getBoundingClientRect().height + rowGap) / (rowHeight + rowGap));
